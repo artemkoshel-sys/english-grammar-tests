@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar Exam Lab B1</title>
+<style>
+:root{--ink:#152238;--mut:#5d6a7e;--line:#d8dee8;--bg:#f4f6fa;--acc:#1f4fbf;--ok:#17743f;--no:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:820px;margin:auto;padding:20px 16px 90px}h1{font-size:1.7rem;margin:.3em 0}h2{font-size:1.35rem}h3{margin:1em 0 .3em;font-size:1.05rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:9px 18px;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.mut{color:var(--mut);font-size:.92rem}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.trap{border-left:4px solid var(--no);background:#fdf1f0;padding:8px 12px;margin:10px 0}
+select{font:inherit;padding:8px;width:100%;border:1px solid var(--line);border-radius:8px}label.opt{display:flex;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--acc);background:#eef3ff}
+.bad{border-color:var(--no)!important}.good{border-color:var(--ok)!important}.right{background:#e8f6ee!important}
+.why{font-size:.93rem;margin-top:8px}u{text-underline-offset:4px}.passage{font-size:1.02rem;line-height:1.8}
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:#fff;padding:10px 16px;display:none;justify-content:space-between;align-items:center;gap:10px}
+#time{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.2rem}
+</style></head><body><main id="app"></main>
+<div id="bar"><span id="time"></span><span id="count"></span><button id="submit">Здати роботу</button></div>
+<script>
+// q: [stem, [correct, d1, d2, d3], explanation]
+// e: [sentence with 4 [parts], index of wrong part (0-3), explanation]
+const HW=[
+{title:"Present Simple vs Present Continuous",desc:"Уроки 1B–1C: звички, дії зараз, питання, прислівники частоти, stative verbs.",
+rules:`<h3>Present Simple: V / V+s</h3><p>Звички, розклад, факти. Сигнали: <b>always, usually, often, sometimes, hardly ever, never, every day, twice a week</b>.</p>
+<table><tr><th>+</th><td>She work<b>s</b> from 9 to 5.</td></tr><tr><th>−</th><td>He <b>doesn't</b> bite.</td></tr><tr><th>?</th><td>What <b>does</b> your boyfriend <b>do</b>?</td></tr></table>
+<h3>Present Continuous: am/is/are + V-ing</h3><p>Дія зараз або тимчасова ситуація. Сигнали: <b>now, at the moment, today, this week, Look!, Listen!</b></p>
+<h3>Stative verbs (зазвичай без -ing)</h3><p>like, love, want, need, know, understand, believe, prefer, remember.</p>
+<h3>Порядок слів</h3><p>Прислівник частоти стоїть <b>перед</b> основним дієсловом, але <b>після</b> to be: <i>I usually walk. She is often late.</i> У питанні про підмет допоміжного дієслова немає: <i>Who lives here?</i></p>
+<div class="trap">Пастка: <i>Where does she live?</i>, а не <i>Where does she lives?</i></div>`,
+parts:[
+{h:"Part 1. Choose the correct answer: A, B, C or D.",q:[
+["Jeremy usually ___ to school by bus, but today his father is driving him.",["goes","is going","go","going"],"usually = звичка → Present Simple, he goes."],
+["Be quiet! The children ___ to sleep.",["are trying","try","tries","is trying"],"Дія зараз; children = they."],
+["How often ___ your grandparents?",["do you visit","are you visiting","you visit","does you visit"],"How often → звичка; do + you + V."],
+["I ___ what you mean. Can you explain it again?",["don't understand","am not understanding","doesn't understand","not understand"],"understand — stative verb."],
+["My sister often reads in bed, but tonight she ___ anything.",["isn't reading","doesn't read","don't read","not reading"],"tonight: тимчасова дія зараз."],
+["Who ___ in the flat above yours?",["lives","does live","do live","is live"],"Питання про підмет: без do/does."],
+["Water ___ at 100 degrees Celsius.",["boils","is boiling","boil","does boiling"],"Науковий факт."],
+["Look! That man ___ to open your car.",["is trying","tries","try","does try"],"Look! → дія зараз."],
+["Sam ___ late for work.",["is often","often is","does often be","often does be"],"Після to be прислівник стоїть далі: is often."],
+["What ___? – She's a nurse.",["does your mother do","is your mother doing","your mother does","does your mother does"],"What do you do? = ким працюєш."],
+["He ___ in Paris, but he ___ in Nice this month.",["lives / is working","is living / works","live / is working","lives / works"],"Постійно: lives; тимчасово: is working."],
+["Why ___ sunglasses? It's raining!",["are you wearing","do you wear","you are wearing","are you wear"],"Дія зараз."]]},
+{h:"Part 2. Read the text and choose the best word for each gap.",text:"Hi Sofia! I (1)___ this from a café near my new office. I usually (2)___ lunch at my desk, but today I (3)___ a break because it's my birthday. My new colleagues are great. They always (4)___ me when I have a problem. At the moment two of them (5)___ a surprise for me. I (6)___ about it, but please don't tell them!",q:[
+["Gap (1)",["am writing","write","writes","am write"],"Дія в момент мовлення."],
+["Gap (2)",["have","am having","has","having"],"usually → Present Simple."],
+["Gap (3)",["am taking","take","takes","taking"],"today, на противагу звичці."],
+["Gap (4)",["help","are helping","helps","helping"],"always → звичка."],
+["Gap (5)",["are planning","plan","plans","is planning"],"At the moment; two of them = they."],
+["Gap (6)",["know","am knowing","knows","am know"],"know — stative."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[My brother] [don't] [get on well] [with our neighbours].",1,"My brother = he → doesn't."],
+["[I] [go usually] [to bed] [before eleven].",1,"usually go."],
+["[She] [is wanting] [a new phone] [for her birthday].",1,"want — stative: wants."],
+["[What time] [does] [the film] [starts]?",3,"Після does — інфінітив: start."]]},
+{h:"Part 4. Choose the only correct sentence.",q:[
+["Виберіть правильне речення.",["My parents never smoke in front of us.","My parents don't never smoke in front of us.","My parents never are smoking in front of us.","My parents smoke never in front of us."],"never вже має заперечне значення і стоїть перед дієсловом."],
+["Виберіть правильне речення.",["I usually drink tea, but I want a coffee today.","I am usually drinking tea, but I want a coffee today.","I usually drink tea, but I am wanting a coffee today.","I drink usually tea, but I want a coffee today."],"usually drink + stative want."],
+["Виберіть правильне питання.",["Where do you usually go at the weekend?","Where you usually go at the weekend?","Where do usually you go at the weekend?","Where are you usually go at the weekend?"],"QW + do + subject + adverb + V."]]}]},
+
+{title:"Past Simple, Past Continuous & Linkers",desc:"Уроки 2A–2C: минулі часи, when / while, so, because, but, although, послідовність подій.",
+rules:`<h3>Past Simple: V-ed / 2 форма</h3><p>Завершена дія в минулому: <b>yesterday, last week, two days ago, in 2017</b>. У − та ? повертається інфінітив: <i>didn't find, Did you see?</i></p>
+<p>Неправильні: go–went, say–said, buy–bought, leave–left, fall–fell, find–found, break–broke, drive–drove, spend–spent, choose–chose.</p>
+<h3>Past Continuous: was/were + V-ing</h3><p>Дія в процесі в певний момент. <i>At 5.30 I was working.</i></p>
+<p><b>Довга дія (Continuous) + коротка, що перервала (Simple):</b> <i>I was cycling home when I fell.</i></p>
+<h3>Linkers</h3><table><tr><th>so</th><td>наслідок: It was late, <b>so</b> we left.</td></tr><tr><th>because</th><td>причина: We left <b>because</b> it was late.</td></tr><tr><th>but</th><td>протиставлення всередині речення</td></tr><tr><th>although</th><td>хоча: <b>Although</b> it was cold, she didn't wear a coat.</td></tr></table>
+<p>Послідовність: <b>One day → then / after that → two minutes later → suddenly → the next day → in the end</b>.</p>
+<div class="trap">Типові помилки: <i>said</i> (не <s>sayed</s>); <i>arrived <b>at</b> the airport</i>; <i>looked <b>out of</b> the window</i>.</div>`,
+parts:[
+{h:"Part 1. Choose the correct answer.",q:[
+["While the policeman ___ out of the window, he noticed a blue truck.",["was looking","looked","is looking","were looking"],"Тривала дія після while."],
+["We couldn't check in, so we ___ home again.",["went","were going","go","goed"],"Окрема завершена дія."],
+["I ___ my passport when I was getting into the taxi.",["dropped","was dropping","drop","have drop"],"Коротка дія перериває тривалу."],
+["What ___ at 7.30 last night?",["were you doing","did you doing","was you doing","you were doing"],"Дія в процесі в конкретний момент."],
+["Jack tripped over the rug because he ___ attention.",["wasn't paying","didn't paying","isn't paying","wasn't pay"],"Неуважність тривала в той момент."],
+["They ___ any souvenirs on their last trip.",["didn't buy","didn't bought","weren't buy","not bought"],"didn't + інфінітив."],
+["___ the team played well, they didn't win.",["Although","Because","So","But"],"Хоча."],
+["There was nothing on TV, ___ I went to bed.",["so","because","although","but"],"Наслідок."],
+["She wanted to be a doctor, ___ she failed her exams.",["but","so","because","although"],"Протиставлення."],
+["When the alarm ___, everybody left the building.",["rang","was ringing","ringed","rung"],"Послідовні дії → Past Simple."],
+["While we ___ lunch, a journalist came up to us.",["were having","had","was having","are having"],"Тривала дія-фон."],
+["He ___ he would be late.",["said","sayed","say","was say"],"say – said – said."]]},
+{h:"Part 2. Choose the best word for each gap.",text:"Last week I (1)___ for a bus when a man ran past me and got on. Then another man (2)___ to do the same. When I asked what he was doing, he (3)___ me that he was a police officer. He was looking for a thief. A few seconds (4)___, he got off the bus with the man. (5)___, a police car came and took the thief away. I was late for work, (6)___ I had a great story to tell.",q:[
+["Gap (1)",["was waiting","waited","am waiting","were waiting"],"Фон для події."],
+["Gap (2)",["tried","was try","tries","has try"],"Наступна подія в історії."],
+["Gap (3)",["told","said","telled","was telling"],"tell + кому; say без me."],
+["Gap (4)",["later","after","then","ago"],"a few seconds later."],
+["Gap (5)",["After that","Although","Because","While"],"Зв'язка послідовності."],
+["Gap (6)",["but","so that","because","although of"],"Протиставлення."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[We arrived] [the airport] [at two o'clock] [and checked in].",1,"arrive at the airport."],
+["[Where did you] [went] [on holiday] [last year]?",1,"Після did — go."],
+["[I wasn't listen] [when] [you gave] [the instructions].",0,"I wasn't listening."],
+["[Although] [it was raining], [but] [we went for a walk].",2,"although і but разом не вживаються."]]},
+{h:"Part 4. Choose the best option.",q:[
+["'Tom fell off his bike when he was cycling home.' Що це означає?",["He was on his way home, and then he fell.","He fell, and then he started cycling home.","He got home and then fell.","He was going to cycle home."],"Cycling вже тривало, коли він упав."],
+["Виберіть правильне речення.",["When I got home, I made dinner.","When I was getting home, I was make dinner.","When I got home, I was made dinner.","When I get home, I made dinner."],"Дві послідовні дії в минулому."],
+["Виберіть правильне речення.",["All the cafés were full because it was a public holiday.","All the cafés were full because, it was a public holiday.","All the cafés were full so it was a public holiday.","Because all the cafés were full, so it was a public holiday."],"Причина → because, без коми після нього."]]}]},
+
+{title:"Future: be going to & Present Continuous",desc:"Уроки 3A–3B: плани, передбачення, домовленості. Прийменники часу й місця.",
+rules:`<h3>be going to + V</h3><p><b>Намір</b>: I'm going to learn Spanish.<br><b>Передбачення за тим, що видно</b>: Look at those clouds! It's going to rain.</p>
+<h3>Present Continuous для майбутнього</h3><p><b>Домовленість</b> з часом, місцем або людиною: I'm seeing the dentist on Friday at 3. We're flying tomorrow.</p>
+<div class="trap">Для передбачень Present Continuous <b>не</b> вживаємо: <s>It's raining tomorrow</s> → It's going to rain.</div>
+<h3>at / on / in</h3><table><tr><th>at</th><td>at 7.15, at night, at the weekend (BrE), at the airport</td></tr><tr><th>on</th><td>on Monday, on 20 December, on Sunday morning</td></tr><tr><th>in</th><td>in November, in 2027, in the morning, in Kharkiv</td></tr></table>
+<p>Перед <b>next, last, this, every</b> прийменника немає: <i>next Monday</i>.</p>`,
+parts:[
+{h:"Part 1. Choose the correct answer.",q:[
+["Look out! You ___ that glass!",["are going to drop","are dropping to","drop","going to drop"],"Передбачення за тим, що видно."],
+["I've got the tickets. We ___ to Vienna at 8 tonight.",["are flying","fly going","will flying","flies"],"Квитки = домовленість."],
+["My passport is out of date. I ___ a new one.",["am going to get","am going get","going to get","am go to get"],"Намір: am going to + V."],
+["___ anything on Saturday evening?",["Are you doing","Do you doing","Are you do","You are doing"],"Питання про плани."],
+["The traffic is terrible. We ___ our flight.",["are going to miss","are missing to","miss","going miss"],"Передбачення."],
+["Sam ___ a suitcase today. He's borrowing mine.",["isn't going to buy","isn't going buy","doesn't going to buy","not going to buy"],"Заперечення: isn't going to."],
+["I'm meeting my best friend ___ Wednesday.",["on","in","at","to"],"Дні → on."],
+["The train leaves ___ 7.15.",["at","on","in","by the"],"Точний час → at."],
+["We're having the conference ___ November.",["in","on","at","to"],"Місяці → in."],
+["I'm having an interview ___ Monday.",["next","on next","in next","at next"],"Перед next прийменника немає."],
+["How long ___ in Barcelona?",["are you going to stay","do you going to stay","you are going to stay","are you go to stay"],"QW + are + you + going to + V."],
+["I'm sure she ___ the exam. She never studies.",["isn't going to pass","isn't passing","doesn't passing","not pass"],"Передбачення → лише going to."]]},
+{h:"Part 2. Choose the best word for each gap.",text:"A: (1)___ your sales conference this year?  B: In Poland, next week. (2)___ to Warsaw on Sunday.  A: How (3)___ from the airport to the hotel?  B: Marika (4)___ to pick me up.  A: (5)___ to Krakow too?  B: No, she isn't. I (6)___ to take the train.",q:[
+["Gap (1)",["Where are you having","Where you are having","Where do you having","Where are you have"],"Домовленість."],
+["Gap (2)",["I'm flying","I flying","I'm fly","I flies"],"Домовленість."],
+["Gap (3)",["are you getting","you are getting","do you getting","are you get"],"Порядок слів у питанні."],
+["Gap (4)",["is coming","come","is come","are coming"],"Marika = she."],
+["Gap (5)",["Is she going","Does she going","She is go","Is she go"],"Is + she + V-ing."],
+["Gap (6)",["am going","going","am go","go to going"],"I am going to take."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[Take a coat] [because] [it's] [being cold in New York].",3,"Передбачення: it's going to be cold."],
+["[My brother's] [going pick] [us up] [at the airport].",1,"going to pick."],
+["[I'm going] [to the doctor's] [in Thursday] [morning].",2,"on Thursday morning."],
+["[What time] [you are] [leaving] [tomorrow]?",1,"What time are you leaving?"]]},
+{h:"Part 4. Which sentence fits the situation?",q:[
+["Ви вже записані до дерматолога на п'ятницю.",["I'm seeing the dermatologist on Friday.","I see the dermatologist on Friday maybe.","I saw the dermatologist on Friday.","I'm see the dermatologist on Friday."],"Записана зустріч → Present Continuous."],
+["Ви бачите темні хмари.",["It's going to rain.","It's raining tomorrow.","It rains now.","It going to rain."],"Ознака перед очима."],
+["'My brother has a job interview. Do you think ___ the job?'",["he's going to get","he's getting","does he get","he get"],"Do you think... → передбачення."]]}]},
+
+{title:"Defining Relative Clauses",desc:"Урок 3C: who, which, where, that.",
+rules:`<table><tr><th>who</th><td>люди: the woman <b>who</b> catches my bus</td></tr><tr><th>which</th><td>речі, тварини: a machine <b>which</b> cuts grass</td></tr><tr><th>where</th><td>місця + далі є підмет: the shop <b>where I</b> bought it</td></tr><tr><th>that</th><td>замість who або which (не замість where)</td></tr></table>
+<p>Після who/which/that <b>не повторюємо</b> підмет чи додаток: <s>the man who he lives there</s>.</p>
+<div class="trap">Якщо є прийменник у кінці, потрібно which/that, а не where: <i>the school <b>which</b> my brother goes <b>to</b></i> = the school <b>where</b> my brother goes.</div>
+<p>Місце не завжди означає where: <i>the hotel <b>which</b> has a pool</i> (hotel тут виконує дію).</p>`,
+parts:[
+{h:"Part 1. Choose the correct answer.",q:[
+["A surgeon is a doctor ___ does operations.",["who","which","where","whose"],"Людина."],
+["An octopus is an animal ___ has eight arms.",["which","who","where","whom"],"Тварина."],
+["A changing room is a room ___ people try on clothes.",["where","which","who","that"],"Далі є підмет people."],
+["That's the restaurant ___ has fresh fish.",["which","where","who","what"],"Після пропуску немає підмета."],
+["That's the restaurant ___ we had our first date.",["where","which","who","what"],"Далі є підмет we."],
+["The school ___ my brother goes to has a great football team.",["which","where","who","what"],"Є to в кінці → which."],
+["Is this the bus ___ goes to the airport?",["that","who","where","what"],"that = which."],
+["I don't like films ___ make no sense.",["that","who","where","what"],"that = which."],
+["She's the woman ___ bought my old car.",["that","which","where","whose"],"that = who."],
+["Where is the shop ___ you bought your jacket?",["where","which","who","what"],"you bought your jacket — повне речення."],
+["I'm reading the book ___ won the prize this year.",["which","who","where","what"],"Річ."],
+["My mum is the only person ___ remembers my birthday.",["who","which","where","what"],"Людина."]]},
+{h:"Part 2. Choose the best word for each gap.",text:"I grew up in a town (1)___ everybody knows each other. There is an old market (2)___ sells the best cheese in the region. The man (3)___ runs it is my uncle. Behind the market there is a park (4)___ we used to play. My favourite thing is the festival (5)___ takes place every June. People (6)___ visit it once usually come back.",q:[
+["Gap (1)",["where","which","who","that"],"місце + everybody."],
+["Gap (2)",["which","where","who","what"],"market sells — це підмет."],
+["Gap (3)",["who","which","where","what"],"людина."],
+["Gap (4)",["where","which","who","that"],"місце + we."],
+["Gap (5)",["which","where","who","what"],"річ/подія."],
+["Gap (6)",["who","which","where","what"],"люди."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[That's the man] [who he] [lives] [next door].",1,"he зайве."],
+["[This is the room] [which] [we have] [our meetings].",1,"where we have our meetings."],
+["[I want a car] [who] [doesn't use] [too much petrol].",1,"car → which/that."],
+["[I'd like a flat] [which has] [nice view] [from the windows].",2,"a nice view: злічуваний іменник в однині потребує артикля."]]},
+{h:"Part 4. Choose the best option.",q:[
+["У якому реченні who/which МОЖНА замінити на that? Оберіть варіант, де всі заміни правильні: (1) a woman who knew him; (2) a book which won; (3) a shop which sells bikes.",["1, 2 and 3","only 2 and 3","only 1","only 2"],"У defining clauses that замінює і who, і which."],
+["Об'єднайте: 'That's the switch. It controls the air conditioning.'",["That's the switch which controls the air conditioning.","That's the switch which it controls the air conditioning.","That's the switch where controls the air conditioning.","That's the switch who controls the air conditioning."],"Річ; it зникає."],
+["Об'єднайте: 'This is the shop. I bought my dress there.'",["This is the shop where I bought my dress.","This is the shop where I bought my dress there.","This is the shop which I bought my dress.","This is the shop who I bought my dress."],"where замінює there."]]}]},
+
+{title:"Present Perfect: just, already, yet",desc:"Урок 4A. Плюс головна відмінність від Past Simple.",
+rules:`<h3>have/has + V3</h3><p>Минула дія з результатом <b>зараз</b>: <i>I've cut my hand.</i></p>
+<table><tr><th>just</th><td>щойно; між have і V3: I've <b>just</b> got on the bus.</td></tr><tr><th>already</th><td>уже; між have і V3 (або в кінці): I've <b>already</b> eaten.</td></tr><tr><th>yet</th><td>у ? та −, в кінці: Have you finished <b>yet</b>? I haven't finished <b>yet</b>.</td></tr></table>
+<p>V3: go–gone, do–done, see–seen, eat–eaten, take–taken, break–broken, buy–bought, lay–laid, win–won, fall–fallen.</p>
+<div class="trap">Є завершений час (<b>yesterday, last week, ago, in 2025, when...?</b>) → тільки <b>Past Simple</b>: <i>I saw him yesterday.</i></div>`,
+parts:[
+{h:"Part 1. Choose the correct answer.",q:[
+["Sorry, you've ___ missed dinner.",["just","yet","ago","still not"],"щойно."],
+["Have you done your homework ___?",["yet","just now ago","still","ever yet"],"yet у питанні, в кінці."],
+["I haven't finished lunch ___.",["yet","already","just","ago"],"yet у запереченні."],
+["Don't remind me to book the tickets. I've ___ done it.",["already","yet","still","ago"],"уже."],
+["___ you laid the table?",["Have","Has","Did you have","Are"],"you → have."],
+["Edward ___ out the rubbish.",["has already taken","have already taken","has already took","already has take"],"has + V3."],
+["A: What's for lunch? B: I don't know. I ___ anything.",["haven't made","didn't made","haven't make","hasn't made"],"haven't + V3."],
+["He ___ off his bike. Look at his knee!",["has fallen","has fell","have fallen","is fall"],"Результат видно зараз."],
+["I ___ to the supermarket yesterday.",["went","have gone","have been","has gone"],"yesterday → Past Simple."],
+["When ___ your first phone?",["did you get","have you got","have you get","did you got"],"When → Past Simple."],
+["The film ___. Hurry up!",["has already started","has already start","have already started","is already start"],"The film = it."],
+["___ Peter arrived yet?",["Has","Have","Did","Is"],"Peter = he; V3 arrived."]]},
+{h:"Part 2. Choose the best word for each gap.",text:"Mark: Joe, where are you? Have you made dinner (1)___? Joe: I've (2)___ got on the bus, so I'll be home in 20 minutes. Mark: I (3)___ the flat and I've already (4)___ the table. But we (5)___ any rice. Joe: Why didn't you tell me? I (6)___ to the shop an hour ago.",q:[
+["Gap (1)",["yet","just","already not","ago"],"Питання."],
+["Gap (2)",["just","yet","ago","still"],"щойно."],
+["Gap (3)",["have cleaned","has cleaned","have clean","am clean"],"Результат зараз."],
+["Gap (4)",["laid","lay","lain","layed"],"lay – laid – laid."],
+["Gap (5)",["haven't bought","didn't bought","haven't buy","don't bought"],"haven't + V3."],
+["Gap (6)",["went","have gone","have been","go"],"an hour ago → Past Simple."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[I've] [saw] [that film] [already].",1,"have seen."],
+["[She] [hasn't] [replied] [already].",3,"У запереченні: yet."],
+["[We have] [spoken to him] [two days] [ago].",0,"ago → We spoke."],
+["[Have you] [yet finished] [your] [dinner]?",1,"yet ставиться в кінці."]]},
+{h:"Part 4. Choose the only correct sentence.",q:[
+["'I / not / meet / his girlfriend / yet'",["I haven't met his girlfriend yet.","I haven't meet his girlfriend yet.","I didn't met his girlfriend yet.","I haven't yet meet his girlfriend."],"haven't + V3 + yet."],
+["'They / just / get married'",["They've just got married.","They just have get married.","They've got just married yet.","They has just got married."],"have just + V3."],
+["'You / tidy your room?' (yet)",["Have you tidied your room yet?","Did you tidied your room yet?","Have you tidy your room yet?","Has you tidied your room yet?"],"Have you + V3 + yet?"]]}]},
+
+{title:"Final Exam: усе разом",desc:"Читання та змішаний контроль за уроками 1B–4A, прийменники й артиклі.",
+rules:`<h3>Алгоритм вибору часу</h3><ol><li>Є yesterday / ago / last → <b>Past Simple</b>; дія була в процесі → <b>Past Continuous</b>.</li><li>just / already / yet → <b>Present Perfect</b>.</li><li>usually / every → <b>Present Simple</b>; now / Look! → <b>Present Continuous</b>.</li><li>Домовленість → <b>Present Continuous</b>; намір чи передбачення → <b>going to</b>.</li></ol>
+<h3>Артиклі</h3><p><b>a/an</b> — один із багатьох, уперше згаданий; <b>the</b> — відомо який. Незлічувані без a: <i>furniture, equipment, accommodation, information</i>.</p>
+<h3>Фрази</h3><p>spend time <b>doing</b>, dream <b>of</b> doing, depend/rely <b>on</b>, afraid <b>of</b>, interested <b>in</b>.</p>`,
+parts:[
+{h:"Part 1. Read the text and answer the questions.",text:"Lena did not think about money much until last spring, when her old laptop broke while she was finishing a project. She didn't have any savings, so she borrowed from her brother. Since then she has changed a few habits. She writes down everything she spends, and she has stopped buying things on impulse. Her friend Max, who works in a bank, told her to use an app, but she prefers a small notebook which she keeps in her bag. Next month she is meeting a financial adviser. Although she hasn't paid her brother back completely yet, she is sure she is going to do it before summer.",q:[
+["Why did Lena borrow money?",["Her laptop broke and she had no savings.","She wanted to buy things on impulse.","Max asked her to.","She had to meet an adviser."],"Перші два речення."],
+["How does Lena follow her spending?",["In a notebook.","With an app.","Her brother does it.","She doesn't."],"prefers a small notebook."],
+["Who is Max?",["A friend who works in a bank.","Her brother.","Her financial adviser.","Her boss."],"Her friend Max, who works in a bank."],
+["Which is true?",["She still owes her brother some money.","She has paid back everything.","She isn't going to pay him.","Her brother owes her money."],"hasn't paid back completely yet."],
+["The meeting with the adviser is...",["already arranged for next month.","only a vague dream.","finished.","happening now."],"Present Continuous = домовленість."]]},
+{h:"Part 2. Choose the correct answer.",q:[
+["I was working on my report when the phone ___.",["rang","was ringing","has rung","rings"],"Коротка дія."],
+["My wife wanted to know when I ___ home.",["would come","would came","will came","would coming"],"would + інфінітив."],
+["It usually rains a lot here, but this winter it ___.",["isn't raining","doesn't raining","isn't rainning","don't rain"],"Тимчасова ситуація; raining з однією n."],
+["They ___ the museum yet.",["haven't visited","didn't visit","don't visited","aren't visit"],"yet → Present Perfect."],
+["We need ___ new furniture.",["some","a","an","many"],"furniture — незлічуваний."],
+["I spend a lot of time ___ after my garden.",["looking","to looking","look","for look"],"spend time doing."],
+["He's the actor ___ was in the last James Bond film.",["who","which","where","what"],"Людина."],
+["Are you afraid ___ spiders?",["of","from","at","with"],"afraid of."],
+["At this time yesterday we ___ to Lviv.",["were driving","drove","are driving","have driven"],"Момент у минулому."],
+["She ___ to her dance class on the 20th. She's already paid.",["is going","goes usually","went","has gone"],"Домовленість."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[In my opinion], [having a big yard] [are] [a bad idea].",2,"Підмет having → is."],
+["[She was looking] [at] [the window] [and saw] a bird fly past outside.",1,"look out of the window."],
+["[We need] [a new furniture] [for] [the living room].",1,"furniture незлічуваний: some new furniture / new furniture."],
+["[When] [did you] [arrived] [at the station]?",2,"arrive."],
+["[Look!] [Somebody] [climbs] [up that tree].",2,"is climbing."]]},
+{h:"Part 4. Choose the correct transformation.",q:[
+["'She started her homework and she is still doing it.'",["She hasn't finished her homework yet.","She has already finished her homework.","She has just finished her homework.","She didn't do her homework."],"Ще не закінчила."],
+["'He went out one minute ago.'",["He has just gone out.","He hasn't gone out yet.","He is going to go out.","He was going out tomorrow."],"just = щойно."],
+["'We plan to film a video.'",["We're going to film a video.","We've filmed a video.","We filmed a video.","We film videos every day."],"Намір."],
+["'It was raining. We went out anyway.'",["Although it was raining, we went out.","Because it was raining, we went out.","It was raining, so we went out.","Although it was raining, but we went out."],"Although без but."],
+["'I met a woman. She knew my grandfather.'",["I met a woman who knew my grandfather.","I met a woman which knew my grandfather.","I met a woman who she knew my grandfather.","I met a woman where knew my grandfather."],"who без she."]]}]}
+];
+const TF=["True","False","Not given"];
+HW[5].title="Проміжний контроль";
+HW.push(
+{title:"Mixed Tenses: усі часи разом",min:25,desc:"Жодних підказок у назві: щоразу визначайте час самостійно.",
+rules:`<table><tr><th>Час</th><th>Форма</th><th>Сигнали</th></tr><tr><td>Present Simple</td><td>V / V+s</td><td>usually, every, never</td></tr><tr><td>Present Continuous</td><td>am/is/are + V-ing</td><td>now, Look!, this week; домовленість</td></tr><tr><td>Past Simple</td><td>V2 / V-ed</td><td>yesterday, ago, in 2025, when…?</td></tr><tr><td>Past Continuous</td><td>was/were + V-ing</td><td>while, at 6 o'clock yesterday</td></tr><tr><td>Present Perfect</td><td>have/has + V3</td><td>just, already, yet</td></tr><tr><td>be going to</td><td>am/is/are going to + V</td><td>намір, ознака перед очима</td></tr></table><div class="trap">Спершу знайдіть слово-сигнал, потім підмет (he/she/it чи they) і лише тоді дивіться на варіанти.</div>`,
+parts:[
+{h:"Part 1. Choose the correct answer.",q:[
+["I can't talk now. I ___ dinner.",["am cooking","cook","cooked","was cooking"],"now."],
+["My dad ___ to work by bike every day.",["goes","is going","go","has go"],"every day."],
+["We ___ a great film two nights ago.",["saw","have seen","were see","see"],"ago."],
+["At midnight I ___, so I didn't hear your message.",["was sleeping","slept not","am sleeping","have slept"],"Момент у минулому."],
+["The taxi ___. Come on!",["has just arrived","just arrives yesterday","was arriving ago","have just arrived"],"just + результат."],
+["Careful! That shelf ___ fall.",["is going to","is","does","has"],"Ознака перед очима."],
+["While Dad ___ in the garden, he hurt his back.",["was working","is working","has worked","works"],"while."],
+["___ your homework yet?",["Have you done","Did you do yet have","Are you do","Do you done"],"yet."],
+["She ___ the answer, but she's too shy to say it.",["knows","is knowing","know","has know"],"stative."],
+["They ___ married on 5 June. The invitations are ready.",["are getting","get usually","got","have got yet"],"Домовленість."],
+["What ___ when the lights went out?",["were you doing","did you doing","have you done","are you doing"],"Дія в процесі."],
+["Nobody was in the car, but the engine ___.",["was running","is running","has run","runs"],"Одночасно з was."]]},
+{h:"Part 2. Choose the best word for each gap.",text:"Dear Mia, I (1)___ this on the train. I (2)___ to see my grandparents, as I do every December. Guess what! I (3)___ my driving test! I (4)___ it last Friday. While the examiner (5)___ his notes, I was sure I had failed. He (6)___ and said, 'Well done.' Now I (7)___ money because I (8)___ a small car next spring. I (9)___ one yet, but my uncle (10)___ me to a car market on Saturday; we've agreed to meet at ten. Love, Kate",q:[
+["Gap (1)",["am writing","write","wrote","have written"],"Зараз, у потязі."],
+["Gap (2)",["am going","go usually","was going","have gone"],"Поїздка, що триває."],
+["Gap (3)",["have just passed","just pass","am just passing","was just passing"],"Новина з результатом."],
+["Gap (4)",["took","have taken","was take","take"],"last Friday."],
+["Gap (5)",["was reading","is reading","reads","has read"],"while у минулому."],
+["Gap (6)",["smiled","was smile","has smiled","smiles"],"Наступна дія."],
+["Gap (7)",["am saving","save yesterday","saved","was saving"],"Now."],
+["Gap (8)",["am going to buy","bought","have bought","buy yesterday"],"Намір."],
+["Gap (9)",["haven't found","didn't found","don't found","am not find"],"yet."],
+["Gap (10)",["is taking","takes usually","took","has taken"],"Домовленість."]]},
+{h:"Part 3. Find the part with a mistake.",e:[
+["[While I cooked dinner yesterday,] [the phone] [was ringing suddenly] [twice].",2,"Коротка раптова дія: the phone suddenly rang."],
+["[She] [has already send] [the email] [to her boss].",1,"has already sent."],
+["[We are meet] [them] [outside the cinema] [at eight].",0,"We are meeting."],
+["[How long] [did you stayed] [in Rome] [last summer]?",1,"did you stay."],
+["[This soup] [is tasting] [really good,] [doesn't it]?",1,"taste як стан: tastes."],
+["[Look at Tom!] [He is going] [fall off] [that wall].",2,"going to fall off."]]},
+{h:"Part 4. Choose the correct form for both gaps.",q:[
+["I ___ TV when you ___.",["was watching / called","watched / were calling","am watching / called","was watching / have called"],"Тривала + коротка."],
+["He usually ___ a suit, but today he ___ jeans.",["wears / is wearing","is wearing / wears","wear / is wearing","wears / wears"],"Звичка + сьогодні."],
+["We ___ the tickets already, so we ___ on Friday.",["have bought / are leaving","bought / leave yesterday","have buy / are leaving","has bought / are leaving"],"already + план."],
+["When she ___ the news, she ___ to cry.",["heard / started","was hearing / was start","has heard / started","heard / has started"],"Дві послідовні дії."],
+["I ___ her yesterday, but I ___ her brother yet.",["met / haven't met","have met / didn't meet","met / didn't met","meet / haven't met"],"yesterday / yet."],
+["Why ___ you ___ at me like that?",["are / looking","do / looking","are / look","did / looked"],"Зараз."]]}]},
+
+{title:"Vocabulary in Context",min:25,desc:"Значення слів із вашого словника за контекстом.",
+rules:`<h3>Як вгадати значення за контекстом</h3><ol><li>Визначте частину мови пропущеного слова.</li><li>Прочитайте речення до і після: там часто є причина, наслідок або протиставлення (<b>but, although, so, because</b>).</li><li>Визначте, позитивне слово чи негативне.</li><li>Перевірте прийменник: <i>cut down <b>on</b>, come to terms <b>with</b>, fed up <b>with</b>, take <b>into</b> account</i>.</li></ol>`,
+parts:[
+{h:"Part 1. Read the text. Use the word bank. There are two extra words.",text:"My flatmate Dan and I are very different. I am (1)___: I never buy anything on impulse and I keep every receipt. Dan loves to (2)___ the tab for everyone, even when he has no money. Last month the electricity bill was huge, so we had to (3)___ on long showers. Dan was (4)___ and refused to change his habits. I got so (5)___ with him that I wrote a list of rules. At first he started to (6)___ my list, but then he saw the next bill. He had to (7)___ the facts. Now he even helps with household (8)___.",
+bank:["pick up","thrifty","chores","stubborn","mock","cut down","fed up","face","roomy","postpone"],m:[
+["Gap (1)",1,"thrifty = ощадливий."],["Gap (2)",0,"pick up the tab."],["Gap (3)",5,"cut down on."],["Gap (4)",3,"stubborn = впертий."],["Gap (5)",6,"fed up with."],["Gap (6)",4,"mock = насміхатися."],["Gap (7)",7,"face the facts."],["Gap (8)",2,"household chores."]]},
+{h:"Part 2. What does the word in bold mean in this context?",text:"When the fire alarm rang, there was a <b>commotion</b> in the dormitory. Smoke from the kitchen soon <b>engulfed</b> the hallway. Vira stayed calm and spoke in a <b>reassuring</b> voice. The warden was <b>furious</b>: someone had left a pan on the cooker, and in these <b>circumstances</b> a <b>fine</b> was certain. The students were <b>desperate</b> to explain, but he did not want to listen. <b>Apparently</b>, it was not the first time.",q:[
+["commotion",["noisy confusion","a quiet meeting","a celebration","a type of smoke"],"Сигналізація → метушня."],
+["engulfed",["completely filled and covered","cleaned","left","lit up slightly"],"Дим заповнив коридор."],
+["reassuring",["making people less worried","very loud","angry","making fun of others"],"Stayed calm."],
+["furious",["extremely angry","slightly surprised","very tired","relieved"],"He did not want to listen."],
+["circumstances",["the facts of a situation","the rules of a game","round objects","plans for the future"],"in these circumstances."],
+["fine (noun)",["money paid as a punishment","a good result","a thin line","a warm welcome"],"fine = штраф."],
+["desperate",["wanting something very much","not interested","proud","half asleep"],"Дуже хотіли пояснити."],
+["Apparently",["from what people say or what seems true","never","by accident","in secret"],"apparently."]]},
+{h:"Part 3. Choose the word which fits the context.",q:[
+["The match was ___ until Sunday because of heavy snow.",["postponed","persuaded","pretended","provided"],"перенесли."],
+["It took him a year to ___ losing his job.",["come to terms with","come up with","come across","come over to"],"змиритися."],
+["We need to ___ a new idea for the project.",["come up with","come to terms with","put up with","come round"],"придумати."],
+["Good teachers ___ talent instead of ignoring it.",["nurture","mock","deny","reject"],"плекати."],
+["Living in the centre is a ___: you save time but pay more.",["trade-off","take-away","turn-out","make-up"],"компроміс."],
+["Please ___ that I have never cooked for twenty people.",["take into account","take down a notch","take the rap","take digs"],"врахуйте."],
+["The dog showed a ___ attitude and growled at the visitors.",["hostile","hospitable","modest","generous"],"гарчав → вороже."],
+["She lives in a ___ flat: there is hardly any furniture, just the basics, and she never boasts about it.",["modest","pricey","promising","pushy"],"скромна."],
+["He ___ me to join the club, although I didn't want to at first.",["persuaded","suggested","offered","insisted"],"persuade sb to do."],
+["It is ___. Call the plumber now!",["urgent","valuable","initial","recent"],"терміново."],
+["Everyone walks on eggshells around the new boss. This means they are very ___.",["careful not to upset him","happy to see him","noisy near him","late for work"],"ідіома."],
+["My aunt bends over backwards for her guests. She ___.",["tries extremely hard to help them","does exercises with them","avoids them","argues with them"],"ідіома."]]},
+{h:"Part 4. Match each word with its synonym.",bank:["delay","brave decision to continue","annoyed and bored","very useful","big and spacious","convince","accept a new situation","unfriendly"],m:[
+["postpone",0,"postpone = delay."],["determination",1,"рішучість."],["fed up",2,"набридло."],["valuable",3,"цінний."],["roomy",4,"просторий."],["persuade",5,"переконати."],["adjust",6,"пристосуватися."],["hostile",7,"ворожий."]]}]},
+
+{title:"Reading Lab: текст і контекст",min:25,desc:"True / False / Not Given, пропущені речення та заголовки.",
+rules:`<h3>True / False / Not Given</h3><p><b>True</b>: текст каже те саме іншими словами. <b>False</b>: текст каже протилежне. <b>Not given</b>: інформації немає, навіть якщо це здається логічним.</p><h3>Пропущені речення</h3><p>Шукайте зв'язки: he, she, it, this, that, but, so, after that. Речення має пасувати і до попереднього, і до наступного.</p><h3>Заголовки</h3><p>Заголовок передає головну думку всього абзацу, а не одне слово з нього.</p>`,
+parts:[
+{h:"Part 1. Read and decide: True, False or Not given.",text:"Oleh is a night baker. He starts work at 11 p.m., when most people are going to bed, and he finishes at seven. He says the hardest thing was not the work but adjusting to sleeping during the day. For the first month he suffered from insomnia. Then he bought thick curtains and switched off his phone, and things improved. His wife, who is a nursery teacher, leaves home just as he arrives, so they have breakfast together. Next year he is going to open his own small bakery. He has already found a place near the station, but he hasn't signed the contract yet.",bank:TF,m:[
+["Oleh works during the night.",0,"11 p.m. – 7."],["The work itself was the hardest thing for him.",1,"not the work."],["He still cannot sleep at all.",1,"things improved."],["His wife works with small children.",0,"nursery teacher."],["He earns more than his wife.",2,"Про гроші нічого."],["The couple can eat breakfast together.",0,"так."],["He has signed the contract for the bakery.",1,"hasn't signed yet."],["The bakery is going to sell coffee.",2,"Не сказано."]]},
+{h:"Part 2. Put the sentences back into the story. There is one extra sentence.",text:"Last autumn I was walking home when it started to pour. (1)___ While I was standing there, I noticed a small dog under a bench. (2)___ I tried to call it, but it didn't move. (3)___ That worked at once. The dog had a collar with a phone number on it. (4)___ Twenty minutes later an old man arrived. (5)___",
+bank:["It was shaking and looked completely lost.","So I offered it a piece of my sandwich.","I ran into a bus shelter to stay dry.","He was so happy that he nearly cried.","I rang it immediately.","The shop had closed three years before."],m:[
+["Gap (1)",2,"'standing there' вказує на укриття."],["Gap (2)",0,"It = the dog."],["Gap (3)",1,"'That worked' → спроба з їжею."],["Gap (4)",4,"it = the number."],["Gap (5)",3,"He = an old man."]]},
+{h:"Part 3. Match the headings to the paragraphs. There is one extra heading.",text:"<b>A.</b> Many of us check our phones before we even get out of bed. A few messages quickly become half an hour, and then we are rushing.<br><br><b>B.</b> Sara decided to try something different. For one week she left her phone in the kitchen at night and bought a cheap alarm clock.<br><br><b>C.</b> The first two days were uncomfortable. She kept looking for the phone and felt jumpy, as if she was missing something urgent.<br><br><b>D.</b> By Friday she was falling asleep faster and had time for a proper breakfast. She also read twenty pages of a book.<br><br><b>E.</b> She is not going to give up her phone completely. However, the kitchen is now its bedroom.",
+bank:["A difficult start","A common morning habit","The price of new technology","An experiment","Positive results","A new rule for the future"],m:[
+["Paragraph A",1,"звичка."],["Paragraph B",3,"спробувати."],["Paragraph C",0,"uncomfortable."],["Paragraph D",4,"покращення."],["Paragraph E",5,"надалі."]]},
+{h:"Part 4. Answer the questions about the text in Part 3.",q:[
+["'Then we are rushing' in paragraph A means that we are",["hurrying because we are late","running for exercise","relaxing","writing quickly"],"rush."],
+["'Jumpy' in paragraph C is closest to",["nervous","athletic","sleepy","cheerful"],"jumpy."],
+["'A proper breakfast' means",["a real, good breakfast","a very early breakfast","an expensive breakfast","breakfast in bed"],"proper."],
+["'The kitchen is now its bedroom' means that",["the phone stays in the kitchen at night","Sara sleeps in the kitchen","the phone is broken","Sara cooks in bed"],"метафора."],
+["What is the writer's main aim?",["to show how one small change helped","to sell alarm clocks","to say phones are useless","to teach cooking"],"головна думка."]]}]}
+);
+
+const MIN=h=>h.min||15,TOTAL=()=>HW.reduce((a,h)=>a+MIN(h),0),PASS=75,L="ABCDEFGHIJ",$=s=>document.querySelector(s),app=$("#app"),bar=$("#bar");
+let mem={};
+const load=()=>{try{return JSON.parse(localStorage.getItem("gel1"))||mem}catch(e){return mem}};
+const save=d=>{mem=d;try{localStorage.setItem("gel1",JSON.stringify(d))}catch(e){}};
+const st=i=>load()[i]||{tries:0,best:0};
+const put=(i,v)=>{const d=load();d[i]=v;save(d)};
+const items=h=>h.parts.flatMap(p=>(p.q||p.e||p.m).map(x=>({x,right:p.q?0:x[1]})));
+let cur=null,timer=null;
+function home(){stop();const done=HW.filter((_,i)=>st(i).best>=PASS).length;
+app.innerHTML=`<h1>Grammar Exam Lab · B1</h1><p>${HW.length} тестових домашніх, разом ${TOTAL()} хвилин. Здано: <b>${done} з ${HW.length}</b>.</p>
+<div class="card"><h3>Правила</h3><ol><li>Спочатку прочитайте правило. Під час тесту воно приховане.</li><li>Таймер не зупиняється, навіть якщо перезавантажити сторінку. Коли час вийде, робота здасться сама.</li><li>Прохідний бал: <b>${PASS}%</b>. Наступна робота відкривається лише після складання попередньої.</li><li>Правильні відповіді й пояснення видно тільки після складання.</li><li>Без словника, перекладача та нотаток.</li></ol></div>`+
+HW.map((h,i)=>{const s=st(i),open=i===0||st(i-1).best>=PASS;return `<div class="card"><h2>ДЗ ${i+1}. ${h.title}</h2><p>${h.desc}</p><p class="mut">${items(h).length} завдань · ${MIN(h)} хв · спроб: ${s.tries} · найкращий результат: ${s.best}%</p><button data-go="${i}" ${open?"":"disabled"}>${open?(s.end?"Продовжити тест":"Відкрити"):"Заблоковано"}</button></div>`}).join("")+
+`<div class="card"><h3>Додаткова практика на офіційних сайтах</h3><ul>
+<li><a href="https://elt.oup.com/student/englishfile/preint3/grammar/file04/">Oxford English File Pre-Intermediate: Grammar (File 4, інші файли обираються на сторінці)</a></li>
+<li><a href="https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/present-perfect-just-yet-still-already">British Council: just, yet, still, already</a></li>
+<li><a href="https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/future-forms-will-be-going-present-continuous">British Council: future forms</a></li>
+<li><a href="https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/relative-clauses-defining-relative-clauses">British Council: defining relative clauses</a></li>
+<li><a href="https://test-english.com/grammar-points/b1/present-simple-present-continuous/">test-english: Present Simple / Continuous</a></li>
+<li><a href="https://test-english.com/grammar-points/b1/past-simple-past-continuous-past-perfect/">test-english: Past tenses</a></li>
+<li><a href="https://test-english.com/grammar-points/b1/review-verb-tenses-b1/">test-english: повторення часів B1</a></li></ul>
+<p class="mut">Завдання на цьому сайті авторські, складені за темами курсу.</p></div>`;
+app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const i=+b.dataset.go;st(i).end?test(i):rules(i)})}
+function rules(i){const h=HW[i];app.innerHTML=`<button class="ghost" id="back">← Усі роботи</button><h1>ДЗ ${i+1}. ${h.title}</h1><div class="card">${h.rules}</div><button id="start">Почати тест (${MIN(h)} хв)</button>`;
+$("#back").onclick=home;$("#start").onclick=()=>{const s=st(i);s.tries++;s.end=Date.now()+MIN(HW[i])*60000;s.ans={};s.left=0;s.seed=Math.random()*1e9|0;put(i,s);test(i)};scrollTo(0,0)}
+function rng(a){return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296}}
+function order(seed){const r=rng(seed),o=[0,1,2,3];for(let k=3;k>0;k--){const j=r()*(k+1)|0;[o[k],o[j]]=[o[j],o[k]]}return o}
+function body(i,s,graded,passed){const h=HW[i];let n=0;return h.parts.map(p=>`<h2>${p.h}</h2>${p.text?`<div class="card passage">${p.text}</div>`:""}${p.bank&&p.bank!==TF?`<div class="card">${p.bank.map((t,j)=>`<b>${L[j]}</b> ${t}`).join("<br>")}</div>`:""}`+(p.q||p.e||p.m).map(x=>{const k=n++,a=s.ans[k],right=p.q?0:x[1];
+if(p.m){const ok=a===right;return `<div class="card ${graded?(ok?"good":"bad"):""}"><p><b>${k+1}.</b> ${x[0]}</p><select name="q${k}" aria-label="Відповідь ${k+1}" ${graded?"disabled":""}><option value="">оберіть…</option>${p.bank.map((t,j)=>`<option value="${j}" ${a===j?"selected":""}>${L[j]}. ${t}</option>`).join("")}</select>`+(graded?`<div class="why">${ok?"✔ Правильно.":a===undefined?"✘ Немає відповіді.":"✘ Неправильно."} ${passed?`Відповідь: <b>${p.bank[right]}</b>. ${x[2]}`:""}</div>`:"")+`</div>`}
+let stem,opts;if(p.e){const seg=[...x[0].matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]);let c=0;stem=x[0].replace(/\[([^\]]+)\]/g,(m,t)=>`<u>${t}</u><sup>${L[c++]}</sup>`);opts=seg.map((t,j)=>[j,t])}else{stem=x[0];opts=order(s.seed+k).map(j=>[j,x[1][j]])}
+const ok=a===right;return `<div class="card ${graded?(ok?"good":"bad"):""}"><p><b>${k+1}.</b> ${stem}</p>`+opts.map(([j,t],v)=>`<label class="opt ${graded&&passed&&j===right?"right":""}"><input type="radio" name="q${k}" value="${j}" ${a===j?"checked":""} ${graded?"disabled":""}> <b>${L[v]}</b> ${t}</label>`).join("")+
+(graded?`<div class="why">${ok?"✔ Правильно.":a===undefined?"✘ Немає відповіді.":"✘ Неправильно."} ${passed?x[2]:""}</div>`:"")+`</div>`}).join("")).join("")}
+function test(i){stop();cur=i;const s=st(i),total=items(HW[i]).length;
+app.innerHTML=`<h1>ДЗ ${i+1}. ${HW[i].title}</h1>`+body(i,s,false);bar.style.display="flex";
+const cnt=()=>$("#count").textContent=`${Object.keys(st(i).ans).length} / ${total}`;cnt();
+app.onchange=e=>{const t=e.target;if(!/^q\d+$/.test(t.name)||cur===null)return;const v=st(cur),k=t.name.slice(1);if(t.value==="")delete v.ans[k];else v.ans[k]=+t.value;put(cur,v);cnt()};
+$("#submit").onclick=()=>{const miss=total-Object.keys(st(i).ans).length;if(confirm(miss?`Без відповіді: ${miss}. Усе одно здати?`:"Здати роботу? Змінити відповіді буде неможливо."))finish(i)};
+const tick=()=>{const l=Math.max(0,Math.ceil((st(i).end-Date.now())/1000));$("#time").textContent=`${l/60|0}:${String(l%60).padStart(2,"0")}`;if(!l)finish(i)};
+timer=setInterval(tick,500);tick();scrollTo(0,0)}
+function stop(){clearInterval(timer);cur=null;bar.style.display="none";app.onchange=null}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cur!==null){const s=st(cur);s.left=(s.left||0)+1;put(cur,s)}});
+function finish(i){stop();const s=st(i),list=items(HW[i]),score=list.filter((it,k)=>s.ans[k]===it.right).length,pct=Math.floor(score/list.length*100),pass=pct>=PASS;
+s.best=Math.max(s.best,pct);delete s.end;put(i,s);
+const grade=Math.max(1,Math.round(score/list.length*12));
+const report=`ДЗ ${i+1} (${HW[i].title}): ${score}/${list.length}, ${pct}%, оцінка ${grade}/12, спроба ${s.tries}, виходів зі сторінки: ${s.left||0}`;
+app.innerHTML=`<div class="card ${pass?"good":"bad"}"><h1>${score} / ${list.length} · ${pct}%</h1><p><b>${pass?"Зараховано":"Не зараховано"}</b> · оцінка за 12-бальною шкалою: ${grade}</p><p class="mut">Спроба ${s.tries}. Виходів зі сторінки під час тесту: ${s.left||0}.</p>${pass?"":"<p>Повторіть правило й пройдіть ще раз. Правильні відповіді відкриються після складання.</p>"}<button id="back">Усі роботи</button> <button class="ghost" id="again">Пройти знову</button> <button class="ghost" id="copy">Скопіювати результат</button></div>`+body(i,s,true,pass);
+$("#back").onclick=home;$("#again").onclick=()=>rules(i);$("#copy").onclick=e=>{const b=e.target,fail=()=>prompt("Скопіюйте:",report);navigator.clipboard?navigator.clipboard.writeText(report).then(()=>b.textContent="Скопійовано",fail):fail()};scrollTo(0,0)}
+home();
+</script></body></html>
